@@ -1,26 +1,19 @@
-/*
- * ¼òÒ×³¬ÊĞ¹ÜÀíÏµÍ³£¨µÚ¶ş°æ£©
- * ³ÉÔ±£ºÁõÓê£¨×é³¤£©¡¢ËÎåûİæ¡¢ÍõÈï
- * ±àÒë»·¾³£ºWindows£¨Ê¹ÓÃ _getch() ÊµÏÖÃÜÂëÑÚÂë£©£¬ÈôÔÚ Linux ÏÂĞèµ÷Õû
- * ÔËĞĞËµÃ÷£ºÊ×´ÎÔËĞĞ»á×Ô¶¯Éú³É²âÊÔÊı¾İ£¬ÇëÎğÊÖ¶¯É¾³ı .dat ÎÄ¼ş¡£
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <conio.h>   // ÓÃÓÚ _getch() ÊµÏÖÃÜÂëÑÚÂë£¨½öWindows£©
+#include <conio.h>   // ç”¨äº _getch() å®ç°å¯†ç æ©ç 
 
-/* ========== ³£Á¿¶¨Òå ========== */
+/* ========== å¸¸é‡å®šä¹‰ ========== */
 #define MAX_PRODUCTS 100
 #define MAX_CUSTOMERS 100
 #define MAX_RECORDS 500
 #define MAX_OPINION_LEN 200
 #define DEFAULT_THRESHOLD 10
 
-/* ========== ½á¹¹Ìå¶¨Òå ========== */
+/* ========== ç»“æ„ä½“å®šä¹‰ ========== */
 
-// ÉÌÆ·ĞÅÏ¢½á¹¹Ìå
+// å•†å“ä¿¡æ¯ç»“æ„ä½“
 typedef struct {
     char id[20];
     char name[50];
@@ -30,29 +23,29 @@ typedef struct {
     int stock;
     char batch[20];
     char expiry_date[15];
-    int status;             // 0-ÉÏ¼Ü;1-ÏÂ¼Ü;2-ÒÑÉ¾³ı
+    int status;             // 0-ä¸Šæ¶;1-ä¸‹æ¶;2-å·²åˆ é™¤
     int alert_threshold;
 } Product;
 
-// ¿Í»§ĞÅÏ¢½á¹¹Ìå
+// å®¢æˆ·ä¿¡æ¯ç»“æ„ä½“
 typedef struct {
     char phone[20];
     char password[20];
-    int type;               // 0-ÆÕÍ¨¿Í»§ 1-»áÔ±
-    int points;             // »ı·Ö£¨»áÔ±ÓĞĞ§£©
+    int type;               // 0-æ™®é€šå®¢æˆ· 1-ä¼šå‘˜
+    int points;             // ç§¯åˆ†ï¼ˆä¼šå‘˜æœ‰æ•ˆï¼‰
 } Customer;
 
-// ²ÆÎñ¼ÇÂ¼½á¹¹Ìå
+// è´¢åŠ¡è®°å½•ç»“æ„ä½“
 typedef struct {
     char date[20];
     char product_id[20];
-    char type[10];          // "income" »ò "expense"
+    char type[10];          // income
     float amount;
     float profit;
     char customer_phone[20];
 } FinanceRecord;
 
-// ¿â´æ±ä¶¯¼ÇÂ¼½á¹¹Ìå
+// åº“å­˜å˜åŠ¨è®°å½•ç»“æ„ä½“
 typedef struct {
     char date[20];
     char product_id[20];
@@ -61,7 +54,7 @@ typedef struct {
     char operator_name[20];
 } StockRecord;
 
-// ÏµÍ³×Ü×´Ì¬
+// ç³»ç»Ÿæ€»çŠ¶æ€
 typedef struct {
     Product products[MAX_PRODUCTS];
     int product_count;
@@ -72,12 +65,12 @@ typedef struct {
     StockRecord stock_records[MAX_RECORDS];
     int stock_record_count;
     Customer current_user;
-    int logged_in;          // 0-Î´µÇÂ¼ 1-ÆÕÍ¨¿Í»§ 2-»áÔ±
+    int logged_in;          // 0-æœªç™»å½• 1-æ™®é€šå®¢æˆ· 2-ä¼šå‘˜
 } AppState;
 
-/* ========== º¯ÊıÔ­ĞÍÉùÃ÷ ========== */
+/* ========== å‡½æ•°åŸå‹å£°æ˜ ========== */
 
-// ---- ÁõÓê ----
+// ---- åˆ˜é›¨ ----
 void init_app_state(AppState *app);
 void load_data(AppState *app);
 void save_data(const AppState *app);
@@ -92,7 +85,7 @@ void manage_shopping_cart(AppState *app, int *cart_idx, int *cart_qty, int *cart
 void collect_opinion();
 void checkout(AppState *app, const int *cart_idx, const int *cart_qty, int cart_cnt);
 
-// ---- ËÎåûİæ ----
+// ---- å®‹å¦è± ----
 void merchant_menu(AppState *app);
 void product_management_menu(AppState *app);
 void product_create(AppState *app);
@@ -103,7 +96,7 @@ void product_off_shelf(AppState *app);
 void stock_alert_and_replenish(AppState *app);
 void sale_out(AppState *app, const char *product_id, int quantity, const char *customer_phone);
 
-// ---- ÍõÈï ----
+// ---- ç‹è•Š ----
 void finance_menu(AppState *app);
 void finance_query(AppState *app);
 void points_exchange_record(AppState *app);
@@ -113,15 +106,15 @@ void common_customer_menu(AppState *app);
 void member_menu(AppState *app);
 void do_checkout(AppState *app, const int *cart_idx, const int *cart_qty, int cart_cnt);
 void record_consumption(AppState *app, const char *phone, const char *product_id, float amount, float profit);
-void upgrade_to_member(AppState *app);   // ĞÂÔö£ºÆÕÍ¨¿Í»§Éı¼¶»áÔ±
+void upgrade_to_member(AppState *app);   // æ–°å¢ï¼šæ™®é€šå®¢æˆ·å‡çº§ä¼šå‘˜
 
-// ---- ¹¤¾ßº¯Êı ----
+// ---- å·¥å…·å‡½æ•° ----
 void clear_input_buffer();
 void get_current_time_str(char *buf, size_t size);
-void get_password(char *pwd, int max_len);   // ĞÂÔö£ºÃÜÂëÑÚÂëÊäÈë
-int confirm_action(const char *msg);         // ĞÂÔö£ºÈ·ÈÏÊÇ·ñ¼ÌĞø
+void get_password(char *pwd, int max_len);   // æ–°å¢ï¼šå¯†ç æ©ç è¾“å…¥
+int confirm_action(const char *msg);         // æ–°å¢ï¼šç¡®è®¤æ˜¯å¦ç»§ç»­
 
-/* ========== ¹¤¾ßº¯ÊıÊµÏÖ ========== */
+/* ========== å·¥å…·å‡½æ•°å®ç° ========== */
 
 void clear_input_buffer() {
     while (getchar() != '\n');
@@ -133,18 +126,18 @@ void get_current_time_str(char *buf, size_t size) {
     strftime(buf, size, "%Y-%m-%d %H:%M", tm);
 }
 
-// ÃÜÂëÊäÈë£ºÏÔÊ¾ĞÇºÅ£¬²»ÏÔÊ¾Ã÷ÎÄ
+// å¯†ç è¾“å…¥ï¼šæ˜¾ç¤ºæ˜Ÿå·ï¼Œä¸æ˜¾ç¤ºæ˜æ–‡
 void get_password(char *pwd, int max_len) {
     int i = 0;
     char ch;
     while (1) {
-        ch = _getch();          // Windows ÎŞ»ØÏÔ»ñÈ¡×Ö·û
-        if (ch == '\r' || ch == '\n') {  // »Ø³µ½áÊø
+        ch = _getch();          // Windows æ— å›æ˜¾è·å–å­—ç¬¦
+        if (ch == '\r' || ch == '\n') {  // å›è½¦ç»“æŸ
             break;
-        } else if (ch == '\b') {         // ÍË¸ñ´¦Àí
+        } else if (ch == '\b') {         // é€€æ ¼å¤„ç†
             if (i > 0) {
                 i--;
-                printf("\b \b");         // »ØÍËÒ»¸ñ£¬¸²¸ÇĞÇºÅ
+                printf("\b \b");         // å›é€€ä¸€æ ¼ï¼Œè¦†ç›–æ˜Ÿå·
             }
         } else if (i < max_len - 1) {
             pwd[i++] = ch;
@@ -155,7 +148,7 @@ void get_password(char *pwd, int max_len) {
     printf("\n");
 }
 
-// Í¨ÓÃÈ·ÈÏº¯Êı£º·µ»Ø1±íÊ¾¼ÌĞø£¬0±íÊ¾·ÅÆú
+// é€šç”¨ç¡®è®¤å‡½æ•°ï¼šè¿”å›1è¡¨ç¤ºç»§ç»­ï¼Œ0è¡¨ç¤ºæ”¾å¼ƒ
 int confirm_action(const char *msg) {
     char ch;
     printf("%s (y/n): ", msg);
@@ -165,7 +158,7 @@ int confirm_action(const char *msg) {
     return 0;
 }
 
-/* ========== Êı¾İ¼ÓÔØÓë±£´æ£¨ÁõÓê£© ========== */
+/* ========== æ•°æ®åŠ è½½ä¸ä¿å­˜ï¼ˆåˆ˜é›¨ï¼‰ ========== */
 
 void init_app_state(AppState *app) {
     app->product_count = 0;
@@ -176,30 +169,30 @@ void init_app_state(AppState *app) {
     memset(&app->current_user, 0, sizeof(app->current_user));
 }
 
-// ³õÊ¼»¯²âÊÔÊı¾İ£¨½öÔÚÊ×´ÎÔËĞĞ»òÊı¾İÎª¿ÕÊ±µ÷ÓÃ£©
+// åˆå§‹åŒ–æµ‹è¯•æ•°æ®ï¼ˆä»…åœ¨é¦–æ¬¡è¿è¡Œæˆ–æ•°æ®ä¸ºç©ºæ—¶è°ƒç”¨ï¼‰
 void init_default_data(AppState *app) {
-    // ---------- ³õÊ¼»¯20ÌõÉÌÆ· ----------
+    // ---------- åˆå§‹åŒ–20æ¡å•†å“ ----------
     const char *default_products[][9] = {
-        {"P001", "Æ»¹û", "Ë®¹û", "3.0", "5.0", "50", "2025-01", "2025-12", "10"},
-        {"P002", "Ïã½¶", "Ë®¹û", "2.0", "3.5", "80", "2025-01", "2025-11", "10"},
-        {"P003", "³È×Ó", "Ë®¹û", "2.5", "4.0", "60", "2025-02", "2025-10", "10"},
-        {"P004", "Å£ÄÌ", "ÈéÖÆÆ·", "8.0", "12.0", "40", "2025-03", "2025-09", "5"},
-        {"P005", "ËáÄÌ", "ÈéÖÆÆ·", "5.0", "8.0", "35", "2025-03", "2025-08", "5"},
-        {"P006", "Ãæ°ü", "ºæ±º", "4.0", "6.5", "30", "2025-04", "2025-07", "5"},
-        {"P007", "µ°¸â", "ºæ±º", "10.0", "15.0", "20", "2025-04", "2025-06", "5"},
-        {"P008", "¿ÉÀÖ", "ÒûÁÏ", "2.0", "3.0", "100", "2025-01", "2026-01", "20"},
-        {"P009", "Ñ©±Ì", "ÒûÁÏ", "2.0", "3.0", "90", "2025-01", "2026-01", "20"},
-        {"P010", "¿óÈªË®", "ÒûÁÏ", "0.8", "1.5", "200", "2025-01", "2026-12", "20"},
-        {"P011", "ÊíÆ¬", "ÁãÊ³", "3.5", "5.5", "45", "2025-05", "2025-10", "8"},
-        {"P012", "ÇÉ¿ËÁ¦", "ÁãÊ³", "6.0", "9.0", "25", "2025-06", "2025-09", "8"},
-        {"P013", "±ı¸É", "ÁãÊ³", "4.0", "6.0", "50", "2025-06", "2025-11", "8"},
-        {"P014", "¼¦µ°", "ÉúÏÊ", "5.0", "7.0", "60", "2025-07", "2025-08", "5"},
-        {"P015", "ÖíÈâ", "ÉúÏÊ", "15.0", "22.0", "30", "2025-07", "2025-08", "5"},
-        {"P016", "¼¦Èâ", "ÉúÏÊ", "12.0", "18.0", "40", "2025-07", "2025-08", "5"},
-        {"P017", "´óÃ×", "Á¸ÓÍ", "20.0", "28.0", "100", "2025-01", "2026-12", "10"},
-        {"P018", "Ãæ·Û", "Á¸ÓÍ", "15.0", "22.0", "80", "2025-02", "2026-11", "10"},
-        {"P019", "Ê³ÓÃÓÍ", "Á¸ÓÍ", "40.0", "55.0", "50", "2025-03", "2026-10", "5"},
-        {"P020", "½´ÓÍ", "µ÷Î¶Æ·", "5.0", "8.0", "70", "2025-04", "2026-09", "10"}
+        {"P001", "è‹¹æœ", "æ°´æœ", "3.0", "5.0", "50", "2025-01", "2025-12", "10"},
+        {"P002", "é¦™è•‰", "æ°´æœ", "2.0", "3.5", "80", "2025-01", "2025-11", "10"},
+        {"P003", "æ©™å­", "æ°´æœ", "2.5", "4.0", "60", "2025-02", "2025-10", "10"},
+        {"P004", "ç‰›å¥¶", "ä¹³åˆ¶å“", "8.0", "12.0", "40", "2025-03", "2025-09", "5"},
+        {"P005", "é…¸å¥¶", "ä¹³åˆ¶å“", "5.0", "8.0", "35", "2025-03", "2025-08", "5"},
+        {"P006", "é¢åŒ…", "çƒ˜ç„™", "4.0", "6.5", "30", "2025-04", "2025-07", "5"},
+        {"P007", "è›‹ç³•", "çƒ˜ç„™", "10.0", "15.0", "20", "2025-04", "2025-06", "5"},
+        {"P008", "å¯ä¹", "é¥®æ–™", "2.0", "3.0", "100", "2025-01", "2026-01", "20"},
+        {"P009", "é›ªç¢§", "é¥®æ–™", "2.0", "3.0", "90", "2025-01", "2026-01", "20"},
+        {"P010", "çŸ¿æ³‰æ°´", "é¥®æ–™", "0.8", "1.5", "200", "2025-01", "2026-12", "20"},
+        {"P011", "è–¯ç‰‡", "é›¶é£Ÿ", "3.5", "5.5", "45", "2025-05", "2025-10", "8"},
+        {"P012", "å·§å…‹åŠ›", "é›¶é£Ÿ", "6.0", "9.0", "25", "2025-06", "2025-09", "8"},
+        {"P013", "é¥¼å¹²", "é›¶é£Ÿ", "4.0", "6.0", "50", "2025-06", "2025-11", "8"},
+        {"P014", "é¸¡è›‹", "ç”Ÿé²œ", "5.0", "7.0", "60", "2025-07", "2025-08", "5"},
+        {"P015", "çŒªè‚‰", "ç”Ÿé²œ", "15.0", "22.0", "30", "2025-07", "2025-08", "5"},
+        {"P016", "é¸¡è‚‰", "ç”Ÿé²œ", "12.0", "18.0", "40", "2025-07", "2025-08", "5"},
+        {"P017", "å¤§ç±³", "ç²®æ²¹", "20.0", "28.0", "100", "2025-01", "2026-12", "10"},
+        {"P018", "é¢ç²‰", "ç²®æ²¹", "15.0", "22.0", "80", "2025-02", "2026-11", "10"},
+        {"P019", "é£Ÿç”¨æ²¹", "ç²®æ²¹", "40.0", "55.0", "50", "2025-03", "2026-10", "5"},
+        {"P020", "é…±æ²¹", "è°ƒå‘³å“", "5.0", "8.0", "70", "2025-04", "2026-09", "10"}
     };
 
     for (int i = 0; i < 20 && app->product_count < MAX_PRODUCTS; i++) {
@@ -212,13 +205,13 @@ void init_default_data(AppState *app) {
         p.stock = atoi(default_products[i][5]);
         strcpy(p.batch, default_products[i][6]);
         strcpy(p.expiry_date, default_products[i][7]);
-        p.status = 0;   // ÉÏ¼Ü
+        p.status = 0;   // ä¸Šæ¶
         p.alert_threshold = atoi(default_products[i][8]);
         app->products[app->product_count++] = p;
     }
 
-    // ---------- ³õÊ¼»¯¿Í»§ ----------
-    // ÆÕÍ¨¿Í»§£ºÊÖ»úºÅ 13800000001£¬ÃÜÂë 123456
+    // ---------- åˆå§‹åŒ–å®¢æˆ· ----------
+    // æ™®é€šå®¢æˆ·ï¼šæ‰‹æœºå· 13800000001ï¼Œå¯†ç  123456
     Customer c1;
     strcpy(c1.phone, "13800000001");
     strcpy(c1.password, "123456");
@@ -226,7 +219,7 @@ void init_default_data(AppState *app) {
     c1.points = 0;
     app->customers[app->customer_count++] = c1;
 
-    // »áÔ±£ºÊÖ»úºÅ 13900000001£¬ÃÜÂë 123456£¬»ı·Ö 100
+    // ä¼šå‘˜ï¼šæ‰‹æœºå· 13900000001ï¼Œå¯†ç  123456ï¼Œç§¯åˆ† 100
     Customer c2;
     strcpy(c2.phone, "13900000001");
     strcpy(c2.password, "123456");
@@ -234,7 +227,7 @@ void init_default_data(AppState *app) {
     c2.points = 100;
     app->customers[app->customer_count++] = c2;
 
-    // ÔÙÌí¼Ó¼¸¸öÆÕÍ¨¿Í»§ºÍ»áÔ±
+    // å†æ·»åŠ å‡ ä¸ªæ™®é€šå®¢æˆ·å’Œä¼šå‘˜
     Customer c3;
     strcpy(c3.phone, "13800000002");
     strcpy(c3.password, "123456");
@@ -249,7 +242,7 @@ void init_default_data(AppState *app) {
     c4.points = 200;
     app->customers[app->customer_count++] = c4;
 
-    // ³õÊ¼»¯²ÆÎñ¼ÇÂ¼ºÍ¿â´æ¼ÇÂ¼Îª¿Õ£¬ºóĞø²Ù×÷»áÉú³É
+    // åˆå§‹åŒ–è´¢åŠ¡è®°å½•å’Œåº“å­˜è®°å½•ä¸ºç©ºï¼Œåç»­æ“ä½œä¼šç”Ÿæˆ
 }
 
 void load_data(AppState *app) {
@@ -278,10 +271,10 @@ void load_data(AppState *app) {
         fclose(fp);
     }
 
-    // Èç¹ûÃ»ÓĞ¼ÓÔØµ½ÈÎºÎÉÌÆ·»òÎÄ¼ş²»´æÔÚ£¬Ôò³õÊ¼»¯Ä¬ÈÏÊı¾İ
+    // å¦‚æœæ²¡æœ‰åŠ è½½åˆ°ä»»ä½•å•†å“æˆ–æ–‡ä»¶ä¸å­˜åœ¨ï¼Œåˆ™åˆå§‹åŒ–é»˜è®¤æ•°æ®
     if (app->product_count == 0) {
         init_default_data(app);
-        save_data(app);   // ±£´æ³õÊ¼Êı¾İµ½ÎÄ¼ş
+        save_data(app);   // ä¿å­˜åˆå§‹æ•°æ®åˆ°æ–‡ä»¶
     }
 }
 
@@ -309,7 +302,7 @@ void save_data(const AppState *app) {
     }
 }
 
-/* ========== Ö÷º¯Êı¼°²Ëµ¥¿ò¼Ü£¨ÁõÓê£© ========== */
+/* ========== ä¸»å‡½æ•°åŠèœå•æ¡†æ¶ï¼ˆåˆ˜é›¨ï¼‰ ========== */
 
 int main() {
     AppState app;
@@ -319,9 +312,9 @@ int main() {
     int choice;
     while (1) {
         show_main_menu();
-        printf("ÇëÑ¡Ôñ²Ù×÷£º");
+        printf("è¯·é€‰æ‹©æ“ä½œï¼š");
         if (scanf("%d", &choice) != 1) {
-            printf("ÊäÈëÎŞĞ§£¬ÇëÖØÊÔ¡£\n");
+            printf("è¾“å…¥æ— æ•ˆï¼Œè¯·é‡è¯•ã€‚\n");
             clear_input_buffer();
             continue;
         }
@@ -334,35 +327,35 @@ int main() {
                 merchant_menu(&app);
                 break;
             case 3:
-                printf("ÕıÔÚ±£´æÊı¾İ²¢ÍË³ö...\n");
+                printf("æ­£åœ¨ä¿å­˜æ•°æ®å¹¶é€€å‡º...\n");
                 save_data(&app);
                 exit(0);
             default:
-                printf("ÎŞĞ§Ñ¡Ïî¡£\n");
+                printf("æ— æ•ˆé€‰é¡¹ã€‚\n");
         }
     }
     return 0;
 }
 
 void show_main_menu() {
-    printf("\n===== ¼òÒ×³¬ÊĞ¹ÜÀíÏµÍ³ =====\n");
-    printf("1. ¿Í»§µÇÂ¼/×¢²á\n");
-    printf("2. ÉÌ¼Ò¹ÜÀí\n");
-    printf("3. ÍË³öÏµÍ³\n");
+    printf("\n===== ç®€æ˜“è¶…å¸‚ç®¡ç†ç³»ç»Ÿ =====\n");
+    printf("1. å®¢æˆ·ç™»å½•/æ³¨å†Œ\n");
+    printf("2. å•†å®¶ç®¡ç†\n");
+    printf("3. é€€å‡ºç³»ç»Ÿ\n");
 }
 
-/* ========== µÇÂ¼×¢²áÄ£¿é£¨ÁõÓê£© ========== */
+/* ========== ç™»å½•æ³¨å†Œæ¨¡å—ï¼ˆåˆ˜é›¨ï¼‰ ========== */
 
 void login_register_menu(AppState *app) {
     int choice;
     while (1) {
-        printf("\n--- ¿Í»§Èë¿Ú ---\n");
-        printf("1. µÇÂ¼\n");
-        printf("2. ×¢²á£¨ÆÕÍ¨¿Í»§£©\n");
-        printf("3. ×¢²á£¨»áÔ±£©\n");
-        printf("4. ÕÒ»ØÃÜÂë\n");
-        printf("5. ·µ»ØÖ÷²Ëµ¥\n");
-        printf("ÇëÑ¡Ôñ£º");
+        printf("\n--- å®¢æˆ·å…¥å£ ---\n");
+        printf("1. ç™»å½•\n");
+        printf("2. æ³¨å†Œï¼ˆæ™®é€šå®¢æˆ·ï¼‰\n");
+        printf("3. æ³¨å†Œï¼ˆä¼šå‘˜ï¼‰\n");
+        printf("4. æ‰¾å›å¯†ç \n");
+        printf("5. è¿”å›ä¸»èœå•\n");
+        printf("è¯·é€‰æ‹©ï¼š");
         if (scanf("%d", &choice) != 1) { clear_input_buffer(); continue; }
         clear_input_buffer();
         switch (choice) {
@@ -387,84 +380,84 @@ void login_register_menu(AppState *app) {
             case 5:
                 return;
             default:
-                printf("ÎŞĞ§Ñ¡Ïî¡£\n");
+                printf("æ— æ•ˆé€‰é¡¹ã€‚\n");
         }
     }
 }
 
-// µÇÂ¼£º·µ»Ø1³É¹¦£¬0Ê§°Ü
+// ç™»å½•ï¼šè¿”å›1æˆåŠŸï¼Œ0å¤±è´¥
 int login(AppState *app) {
     char phone[20], password[20];
-    printf("ÊÖ»úºÅ£º");
+    printf("æ‰‹æœºå·ï¼š");
     fgets(phone, sizeof(phone), stdin);
     phone[strcspn(phone, "\n")] = 0;
 
-    printf("ÃÜÂë£º");
-    get_password(password, sizeof(password));   // Ê¹ÓÃÑÚÂëÊäÈë
+    printf("å¯†ç ï¼š");
+    get_password(password, sizeof(password));   // ä½¿ç”¨æ©ç è¾“å…¥
 
     for (int i = 0; i < app->customer_count; i++) {
         if (strcmp(app->customers[i].phone, phone) == 0 &&
             strcmp(app->customers[i].password, password) == 0) {
             app->current_user = app->customers[i];
             app->logged_in = (app->customers[i].type == 1) ? 2 : 1;
-            printf("µÇÂ¼³É¹¦£¡»¶Ó­%s£¨%s£©\n", phone,
-                   app->customers[i].type == 1 ? "»áÔ±" : "ÆÕÍ¨¿Í»§");
+            printf("ç™»å½•æˆåŠŸï¼æ¬¢è¿%sï¼ˆ%sï¼‰\n", phone,
+                   app->customers[i].type == 1 ? "ä¼šå‘˜" : "æ™®é€šå®¢æˆ·");
             return 1;
         }
     }
-    printf("ÊÖ»úºÅ»òÃÜÂë´íÎó¡£\n");
+    printf("æ‰‹æœºå·æˆ–å¯†ç é”™è¯¯ã€‚\n");
     return 0;
 }
 
-// ×¢²áĞÂ¿Í»§£¨type:0ÆÕÍ¨,1»áÔ±£©
+// æ³¨å†Œæ–°å®¢æˆ·ï¼ˆtype:0æ™®é€š,1ä¼šå‘˜ï¼‰
 void register_customer(AppState *app, int type) {
     if (app->customer_count >= MAX_CUSTOMERS) {
-        printf("¿Í»§ÊıÁ¿ÒÑ´ïÉÏÏŞ¡£\n");
+        printf("å®¢æˆ·æ•°é‡å·²è¾¾ä¸Šé™ã€‚\n");
         return;
     }
     Customer newc;
-    printf("ÇëÊäÈëÊÖ»úºÅ£º");
+    printf("è¯·è¾“å…¥æ‰‹æœºå·ï¼š");
     fgets(newc.phone, sizeof(newc.phone), stdin);
     newc.phone[strcspn(newc.phone, "\n")] = 0;
 
     for (int i = 0; i < app->customer_count; i++) {
         if (strcmp(app->customers[i].phone, newc.phone) == 0) {
-            printf("¸ÃÊÖ»úºÅÒÑ×¢²á¡£\n");
+            printf("è¯¥æ‰‹æœºå·å·²æ³¨å†Œã€‚\n");
             return;
         }
     }
 
-    printf("ÇëÉèÖÃÃÜÂë£º");
+    printf("è¯·è®¾ç½®å¯†ç ï¼š");
     get_password(newc.password, sizeof(newc.password));
 
     newc.type = type;
     newc.points = 0;
     app->customers[app->customer_count++] = newc;
-    printf("×¢²á³É¹¦£¡\n");
+    printf("æ³¨å†ŒæˆåŠŸï¼\n");
 }
 
-// ÕÒ»ØÃÜÂë£ºÖØÖÃÃÜÂë
+// æ‰¾å›å¯†ç ï¼šé‡ç½®å¯†ç 
 int find_password(AppState *app) {
     char phone[20];
-    printf("ÇëÊäÈë×¢²áÊÖ»úºÅ£º");
+    printf("è¯·è¾“å…¥æ³¨å†Œæ‰‹æœºå·ï¼š");
     fgets(phone, sizeof(phone), stdin);
     phone[strcspn(phone, "\n")] = 0;
 
     for (int i = 0; i < app->customer_count; i++) {
         if (strcmp(app->customers[i].phone, phone) == 0) {
             char new_pwd[20];
-            printf("ÇëÊäÈëĞÂÃÜÂë£º");
+            printf("è¯·è¾“å…¥æ–°å¯†ç ï¼š");
             get_password(new_pwd, sizeof(new_pwd));
             strcpy(app->customers[i].password, new_pwd);
-            printf("ÃÜÂëÖØÖÃ³É¹¦¡£\n");
+            printf("å¯†ç é‡ç½®æˆåŠŸã€‚\n");
             return 1;
         }
     }
-    printf("Î´ÕÒµ½¸ÃÊÖ»úºÅ¡£\n");
+    printf("æœªæ‰¾åˆ°è¯¥æ‰‹æœºå·ã€‚\n");
     return 0;
 }
 
-/* ========== ¿Í»§¶Ë£¨ÁõÓê£© ========== */
+/* ========== å®¢æˆ·ç«¯ï¼ˆåˆ˜é›¨ï¼‰ ========== */
 
 void client_menu(AppState *app) {
     int cart_idx[MAX_PRODUCTS];
@@ -473,29 +466,29 @@ void client_menu(AppState *app) {
 
     int choice;
     while (1) {
-        printf("\n--- ¿Í»§¶Ë²Ëµ¥ ---\n");
-        printf("1. ÉÌÆ·Çåµ¥\n");
-        printf("2. ¹ºÎï³µ¹ÜÀí\n");
-        printf("3. ½áÕË\n");
-        printf("4. Ìá½»Òâ¼û\n");
-        printf("5. ·µ»Ø\n");
-        printf("ÇëÑ¡Ôñ£º");
+        printf("\n--- å®¢æˆ·ç«¯èœå• ---\n");
+        printf("1. å•†å“æ¸…å•\n");
+        printf("2. è´­ç‰©è½¦ç®¡ç†\n");
+        printf("3. ç»“è´¦\n");
+        printf("4. æäº¤æ„è§\n");
+        printf("5. è¿”å›\n");
+        printf("è¯·é€‰æ‹©ï¼š");
         if (scanf("%d", &choice) != 1) { clear_input_buffer(); continue; }
         clear_input_buffer();
         switch (choice) {
             case 1:
                 show_product_list(app);
-                printf("ÊÇ·ñ½«ÉÌÆ·¼ÓÈë¹ºÎï³µ£¿(y/n): ");
+                printf("æ˜¯å¦å°†å•†å“åŠ å…¥è´­ç‰©è½¦ï¼Ÿ(y/n): ");
                 char yn;
                 scanf(" %c", &yn);
                 clear_input_buffer();
                 if (yn == 'y' || yn == 'Y') {
                     char prod_id[20];
                     int qty;
-                    printf("ÊäÈëÉÌÆ·±àºÅ£º");
+                    printf("è¾“å…¥å•†å“ç¼–å·ï¼š");
                     fgets(prod_id, sizeof(prod_id), stdin);
                     prod_id[strcspn(prod_id, "\n")] = 0;
-                    printf("ÊıÁ¿£º");
+                    printf("æ•°é‡ï¼š");
                     scanf("%d", &qty);
                     clear_input_buffer();
                     int idx = -1;
@@ -507,14 +500,14 @@ void client_menu(AppState *app) {
                         }
                     }
                     if (idx == -1) {
-                        printf("ÉÌÆ·²»´æÔÚ»òÒÑÏÂ¼Ü¡£\n");
+                        printf("å•†å“ä¸å­˜åœ¨æˆ–å·²ä¸‹æ¶ã€‚\n");
                     } else if (qty <= 0 || qty > app->products[idx].stock) {
-                        printf("¿â´æ²»×ã¡£\n");
+                        printf("åº“å­˜ä¸è¶³ã€‚\n");
                     } else {
                         cart_idx[cart_cnt] = idx;
                         cart_qty[cart_cnt] = qty;
                         cart_cnt++;
-                        printf("ÒÑ¼ÓÈë¹ºÎï³µ¡£\n");
+                        printf("å·²åŠ å…¥è´­ç‰©è½¦ã€‚\n");
                     }
                 }
                 break;
@@ -526,25 +519,25 @@ void client_menu(AppState *app) {
                 cart_cnt = 0;
                 break;
             case 4:
-                collect_opinion();   // ÄÚ²¿ÒÑÔö¼ÓÈ·ÈÏ
+                collect_opinion();   // å†…éƒ¨å·²å¢åŠ ç¡®è®¤
                 break;
             case 5:
                 return;
             default:
-                printf("ÎŞĞ§Ñ¡Ïî¡£\n");
+                printf("æ— æ•ˆé€‰é¡¹ã€‚\n");
         }
     }
 }
 
 void show_product_list(const AppState *app) {
     if (app->product_count == 0) {
-        printf("ÔİÎŞÉÌÆ·¡£\n");
+        printf("æš‚æ— å•†å“ã€‚\n");
         return;
     }
-    printf("\n========== ÉÌÆ·Çåµ¥ ==========\n");
+    printf("\n========== å•†å“æ¸…å• ==========\n");
     for (int i = 0; i < app->product_count; i++) {
         if (app->products[i].status == 0) {
-            printf("±àºÅ£º%s | Ãû³Æ£º%s | Æ·Àà£º%s | ÊÛ¼Û£º%.2f | ¿â´æ£º%d\n",
+            printf("ç¼–å·ï¼š%s | åç§°ï¼š%s | å“ç±»ï¼š%s | å”®ä»·ï¼š%.2f | åº“å­˜ï¼š%d\n",
                    app->products[i].id, app->products[i].name,
                    app->products[i].category, app->products[i].sell_price,
                    app->products[i].stock);
@@ -554,34 +547,34 @@ void show_product_list(const AppState *app) {
 
 void manage_shopping_cart(AppState *app, int *cart_idx, int *cart_qty, int *cart_cnt) {
     if (*cart_cnt == 0) {
-        printf("¹ºÎï³µÎª¿Õ¡£\n");
+        printf("è´­ç‰©è½¦ä¸ºç©ºã€‚\n");
         return;
     }
-    printf("\n--- ¹ºÎï³µ ---\n");
+    printf("\n--- è´­ç‰©è½¦ ---\n");
     for (int i = 0; i < *cart_cnt; i++) {
         int idx = cart_idx[i];
-        printf("%d. %s | ÊıÁ¿£º%d | µ¥¼Û£º%.2f\n", i+1, app->products[idx].name,
+        printf("%d. %s | æ•°é‡ï¼š%d | å•ä»·ï¼š%.2f\n", i+1, app->products[idx].name,
                cart_qty[i], app->products[idx].sell_price);
     }
-    printf("1. ĞŞ¸ÄÊıÁ¿ 2. É¾³ıÉÌÆ· 3. ·µ»Ø\n");
+    printf("1. ä¿®æ”¹æ•°é‡ 2. åˆ é™¤å•†å“ 3. è¿”å›\n");
     int op;
     scanf("%d", &op);
     clear_input_buffer();
     if (op == 1) {
-        printf("ĞŞ¸ÄµÚ¼¸¸öÉÌÆ·£º");
+        printf("ä¿®æ”¹ç¬¬å‡ ä¸ªå•†å“ï¼š");
         int pos; scanf("%d", &pos); clear_input_buffer();
         if (pos >= 1 && pos <= *cart_cnt) {
-            printf("ĞÂÊıÁ¿£º");
+            printf("æ–°æ•°é‡ï¼š");
             int qty; scanf("%d", &qty); clear_input_buffer();
             if (qty > 0 && qty <= app->products[cart_idx[pos-1]].stock) {
                 cart_qty[pos-1] = qty;
-                printf("ÒÑ¸üĞÂ¡£\n");
+                printf("å·²æ›´æ–°ã€‚\n");
             } else {
-                printf("ÊıÁ¿ÎŞĞ§¡£\n");
+                printf("æ•°é‡æ— æ•ˆã€‚\n");
             }
         }
     } else if (op == 2) {
-        printf("É¾³ıµÚ¼¸¸öÉÌÆ·£º");
+        printf("åˆ é™¤ç¬¬å‡ ä¸ªå•†å“ï¼š");
         int pos; scanf("%d", &pos); clear_input_buffer();
         if (pos >= 1 && pos <= *cart_cnt) {
             for (int i = pos-1; i < *cart_cnt-1; i++) {
@@ -589,19 +582,19 @@ void manage_shopping_cart(AppState *app, int *cart_idx, int *cart_qty, int *cart
                 cart_qty[i] = cart_qty[i+1];
             }
             (*cart_cnt)--;
-            printf("ÒÑÉ¾³ı¡£\n");
+            printf("å·²åˆ é™¤ã€‚\n");
         }
     }
 }
 
-// ÊÕ¼¯Òâ¼û£ºÔö¼ÓÈ·ÈÏ»ØÍË
+// æ”¶é›†æ„è§ï¼šå¢åŠ ç¡®è®¤å›é€€
 void collect_opinion() {
-    if (!confirm_action("È·¶¨ÒªÌá½»Òâ¼ûÂğ£¿")) {
-        printf("ÒÑÈ¡ÏûÒâ¼ûÌá½»¡£\n");
+    if (!confirm_action("ç¡®å®šè¦æäº¤æ„è§å—ï¼Ÿ")) {
+        printf("å·²å–æ¶ˆæ„è§æäº¤ã€‚\n");
         return;
     }
     char opinion[MAX_OPINION_LEN];
-    printf("ÇëÊäÈëÄúµÄÒâ¼û£º");
+    printf("è¯·è¾“å…¥æ‚¨çš„æ„è§ï¼š");
     fgets(opinion, sizeof(opinion), stdin);
     opinion[strcspn(opinion, "\n")] = 0;
 
@@ -610,39 +603,39 @@ void collect_opinion() {
         time_t t = time(NULL);
         fprintf(fp, "[%s] %s\n", ctime(&t), opinion);
         fclose(fp);
-        printf("¸ĞĞ»ÄúµÄ·´À¡£¡\n");
+        printf("æ„Ÿè°¢æ‚¨çš„åé¦ˆï¼\n");
     } else {
-        printf("Òâ¼û±£´æÊ§°Ü¡£\n");
+        printf("æ„è§ä¿å­˜å¤±è´¥ã€‚\n");
     }
 }
 
 void checkout(AppState *app, const int *cart_idx, const int *cart_qty, int cart_cnt) {
     if (cart_cnt == 0) {
-        printf("¹ºÎï³µÎª¿Õ£¬ÎŞ·¨½áÕË¡£\n");
+        printf("è´­ç‰©è½¦ä¸ºç©ºï¼Œæ— æ³•ç»“è´¦ã€‚\n");
         return;
     }
     do_checkout(app, cart_idx, cart_qty, cart_cnt);
 }
 
-/* ========== ÉÌ¼Ò¶ËÖ÷²Ëµ¥£¨ÁõÓê´î½¨¿ò¼Ü£© ========== */
+/* ========== å•†å®¶ç«¯ä¸»èœå•ï¼ˆåˆ˜é›¨æ­å»ºæ¡†æ¶ï¼‰ ========== */
 
 void merchant_menu(AppState *app) {
     char admin_pwd[20];
-    printf("ÇëÊäÈëÉÌ¼Ò¹ÜÀíÃÜÂë£º");
-    get_password(admin_pwd, sizeof(admin_pwd));   // ÑÚÂëÊäÈë
+    printf("è¯·è¾“å…¥å•†å®¶ç®¡ç†å¯†ç ï¼š");
+    get_password(admin_pwd, sizeof(admin_pwd));   // æ©ç è¾“å…¥
     if (strcmp(admin_pwd, "admin123") != 0) {
-        printf("ÃÜÂë´íÎó¡£\n");
+        printf("å¯†ç é”™è¯¯ã€‚\n");
         return;
     }
 
     int choice;
     while (1) {
-        printf("\n===== ÉÌ¼Ò¹ÜÀí =====\n");
-        printf("1. ÉÌÆ·¹ÜÀí\n");
-        printf("2. ²ÆÎñ¹ÜÀí\n");
-        printf("3. ¿Í»§¹ÜÀí\n");
-        printf("4. ·µ»ØÖ÷²Ëµ¥\n");
-        printf("Ñ¡Ôñ£º");
+        printf("\n===== å•†å®¶ç®¡ç† =====\n");
+        printf("1. å•†å“ç®¡ç†\n");
+        printf("2. è´¢åŠ¡ç®¡ç†\n");
+        printf("3. å®¢æˆ·ç®¡ç†\n");
+        printf("4. è¿”å›ä¸»èœå•\n");
+        printf("é€‰æ‹©ï¼š");
         if (scanf("%d", &choice) != 1) { clear_input_buffer(); continue; }
         clear_input_buffer();
         switch (choice) {
@@ -650,25 +643,25 @@ void merchant_menu(AppState *app) {
             case 2: finance_menu(app); break;
             case 3: customer_management_menu(app); break;
             case 4: return;
-            default: printf("ÎŞĞ§Ñ¡Ïî¡£\n");
+            default: printf("æ— æ•ˆé€‰é¡¹ã€‚\n");
         }
     }
 }
 
-/* ========== ÉÌÆ·¹ÜÀíÄ£¿é£¨ËÎåûİæ£© ========== */
+/* ========== å•†å“ç®¡ç†æ¨¡å—ï¼ˆå®‹å¦è±ï¼‰ ========== */
 
 void product_management_menu(AppState *app) {
     int op;
     while (1) {
-        printf("\n--- ÉÌÆ·¹ÜÀí ---\n");
-        printf("1. ÉÌÆ·½¨µµ\n");
-        printf("2. Èë¿â¹ÜÀí\n");
-        printf("3. ¿â´æÎ¬»¤\n");
-        printf("4. ¿â´æÅÌµã\n");
-        printf("5. ÉÌÆ·ÏÂ¼Ü/É¾³ı\n");
-        printf("6. ¿â´æÔ¤¾¯Óë²¹»õ\n");
-        printf("7. ·µ»Ø\n");
-        printf("Ñ¡Ôñ£º");
+        printf("\n--- å•†å“ç®¡ç† ---\n");
+        printf("1. å•†å“å»ºæ¡£\n");
+        printf("2. å…¥åº“ç®¡ç†\n");
+        printf("3. åº“å­˜ç»´æŠ¤\n");
+        printf("4. åº“å­˜ç›˜ç‚¹\n");
+        printf("5. å•†å“ä¸‹æ¶/åˆ é™¤\n");
+        printf("6. åº“å­˜é¢„è­¦ä¸è¡¥è´§\n");
+        printf("7. è¿”å›\n");
+        printf("é€‰æ‹©ï¼š");
         if (scanf("%d", &op) != 1) { clear_input_buffer(); continue; }
         clear_input_buffer();
         switch (op) {
@@ -679,54 +672,54 @@ void product_management_menu(AppState *app) {
             case 5: product_off_shelf(app); break;
             case 6: stock_alert_and_replenish(app); break;
             case 7: return;
-            default: printf("ÎŞĞ§Ñ¡Ïî¡£\n");
+            default: printf("æ— æ•ˆé€‰é¡¹ã€‚\n");
         }
         save_data(app);
     }
 }
 
-// ÉÌÆ·½¨µµ£ºÔö¼ÓÈ·ÈÏ»ØÍË
+// å•†å“å»ºæ¡£ï¼šå¢åŠ ç¡®è®¤å›é€€
 void product_create(AppState *app) {
-    if (!confirm_action("¼´½«½øĞĞÉÌÆ·½¨µµ£¬ÊÇ·ñ¼ÌĞø£¿")) {
-        printf("ÒÑÈ¡Ïû¡£\n");
+    if (!confirm_action("å³å°†è¿›è¡Œå•†å“å»ºæ¡£ï¼Œæ˜¯å¦ç»§ç»­ï¼Ÿ")) {
+        printf("å·²å–æ¶ˆã€‚\n");
         return;
     }
     if (app->product_count >= MAX_PRODUCTS) {
-        printf("ÉÌÆ·ÊıÁ¿ÒÑ´ïÉÏÏŞ¡£\n");
+        printf("å•†å“æ•°é‡å·²è¾¾ä¸Šé™ã€‚\n");
         return;
     }
     Product p;
-    printf("ÉÌÆ·±àºÅ£º"); fgets(p.id, 20, stdin); p.id[strcspn(p.id, "\n")] = 0;
-    printf("ÉÌÆ·Ãû³Æ£º"); fgets(p.name, 50, stdin); p.name[strcspn(p.name, "\n")] = 0;
-    printf("Æ·Àà£º"); fgets(p.category, 30, stdin); p.category[strcspn(p.category, "\n")] = 0;
-    printf("½ø¼Û£º"); scanf("%f", &p.purchase_price);
-    printf("ÊÛ¼Û£º"); scanf("%f", &p.sell_price);
-    printf("Åú´Î£º"); clear_input_buffer(); fgets(p.batch, 20, stdin); p.batch[strcspn(p.batch, "\n")] = 0;
-    printf("Ğ§ÆÚ£º"); fgets(p.expiry_date, 15, stdin); p.expiry_date[strcspn(p.expiry_date, "\n")] = 0;
+    printf("å•†å“ç¼–å·ï¼š"); fgets(p.id, 20, stdin); p.id[strcspn(p.id, "\n")] = 0;
+    printf("å•†å“åç§°ï¼š"); fgets(p.name, 50, stdin); p.name[strcspn(p.name, "\n")] = 0;
+    printf("å“ç±»ï¼š"); fgets(p.category, 30, stdin); p.category[strcspn(p.category, "\n")] = 0;
+    printf("è¿›ä»·ï¼š"); scanf("%f", &p.purchase_price);
+    printf("å”®ä»·ï¼š"); scanf("%f", &p.sell_price);
+    printf("æ‰¹æ¬¡ï¼š"); clear_input_buffer(); fgets(p.batch, 20, stdin); p.batch[strcspn(p.batch, "\n")] = 0;
+    printf("æ•ˆæœŸï¼š"); fgets(p.expiry_date, 15, stdin); p.expiry_date[strcspn(p.expiry_date, "\n")] = 0;
     p.stock = 0;
     p.status = 0;
     p.alert_threshold = DEFAULT_THRESHOLD;
     app->products[app->product_count++] = p;
-    printf("ÉÌÆ·½¨µµ³É¹¦¡£\n");
+    printf("å•†å“å»ºæ¡£æˆåŠŸã€‚\n");
 }
 
 void stock_in(AppState *app) {
-    if (!confirm_action("¼´½«½øĞĞÈë¿â¹ÜÀí£¬ÊÇ·ñ¼ÌĞø£¿")) {
-        printf("ÒÑÈ¡Ïû¡£\n");
+    if (!confirm_action("å³å°†è¿›è¡Œå…¥åº“ç®¡ç†ï¼Œæ˜¯å¦ç»§ç»­ï¼Ÿ")) {
+        printf("å·²å–æ¶ˆã€‚\n");
         return;
     }
     char id[20];
     int qty;
-    printf("Èë¿âÉÌÆ·±àºÅ£º"); fgets(id, 20, stdin); id[strcspn(id, "\n")] = 0;
+    printf("å…¥åº“å•†å“ç¼–å·ï¼š"); fgets(id, 20, stdin); id[strcspn(id, "\n")] = 0;
     int idx = -1;
     for (int i = 0; i < app->product_count; i++) {
         if (strcmp(app->products[i].id, id) == 0 && app->products[i].status != 2) {
             idx = i; break;
         }
     }
-    if (idx == -1) { printf("ÉÌÆ·²»´æÔÚ¡£\n"); return; }
-    printf("Èë¿âÊıÁ¿£º"); scanf("%d", &qty); clear_input_buffer();
-    if (qty <= 0) { printf("ÊıÁ¿ĞèÎªÕıÊı¡£\n"); return; }
+    if (idx == -1) { printf("å•†å“ä¸å­˜åœ¨ã€‚\n"); return; }
+    printf("å…¥åº“æ•°é‡ï¼š"); scanf("%d", &qty); clear_input_buffer();
+    if (qty <= 0) { printf("æ•°é‡éœ€ä¸ºæ­£æ•°ã€‚\n"); return; }
     app->products[idx].stock += qty;
 
     if (app->stock_record_count < MAX_RECORDS) {
@@ -734,34 +727,34 @@ void stock_in(AppState *app) {
         get_current_time_str(sr.date, sizeof(sr.date));
         strcpy(sr.product_id, id);
         sr.quantity = qty;
-        strcpy(sr.reason, "²É¹ºÈë¿â");
-        strcpy(sr.operator_name, "ÉÌ¼Ò");
+        strcpy(sr.reason, "é‡‡è´­å…¥åº“");
+        strcpy(sr.operator_name, "å•†å®¶");
         app->stock_records[app->stock_record_count++] = sr;
     }
-    printf("Èë¿â³É¹¦£¬µ±Ç°¿â´æ£º%d\n", app->products[idx].stock);
+    printf("å…¥åº“æˆåŠŸï¼Œå½“å‰åº“å­˜ï¼š%d\n", app->products[idx].stock);
 }
 
 void stock_maintain(AppState *app) {
-    if (!confirm_action("¼´½«½øĞĞ¿â´æÎ¬»¤£¬ÊÇ·ñ¼ÌĞø£¿")) {
-        printf("ÒÑÈ¡Ïû¡£\n");
+    if (!confirm_action("å³å°†è¿›è¡Œåº“å­˜ç»´æŠ¤ï¼Œæ˜¯å¦ç»§ç»­ï¼Ÿ")) {
+        printf("å·²å–æ¶ˆã€‚\n");
         return;
     }
     char id[20];
     int delta;
     char reason[50];
-    printf("µ÷ÕûÉÌÆ·±àºÅ£º"); fgets(id, 20, stdin); id[strcspn(id, "\n")] = 0;
+    printf("è°ƒæ•´å•†å“ç¼–å·ï¼š"); fgets(id, 20, stdin); id[strcspn(id, "\n")] = 0;
     int idx = -1;
     for (int i = 0; i < app->product_count; i++) {
         if (strcmp(app->products[i].id, id) == 0 && app->products[i].status != 2) {
             idx = i; break;
         }
     }
-    if (idx == -1) { printf("ÉÌÆ·²»´æÔÚ¡£\n"); return; }
-    printf("µ÷ÕûÊıÁ¿£¨ÕıÊıÔö¼Ó£¬¸ºÊı¼õÉÙ£©£º"); scanf("%d", &delta); clear_input_buffer();
+    if (idx == -1) { printf("å•†å“ä¸å­˜åœ¨ã€‚\n"); return; }
+    printf("è°ƒæ•´æ•°é‡ï¼ˆæ­£æ•°å¢åŠ ï¼Œè´Ÿæ•°å‡å°‘ï¼‰ï¼š"); scanf("%d", &delta); clear_input_buffer();
     if (app->products[idx].stock + delta < 0) {
-        printf("µ÷Õûºó¿â´æ²»ÄÜÎª¸º¡£\n"); return;
+        printf("è°ƒæ•´ååº“å­˜ä¸èƒ½ä¸ºè´Ÿã€‚\n"); return;
     }
-    printf("µ÷ÕûÔ­Òò£º"); fgets(reason, 50, stdin); reason[strcspn(reason, "\n")] = 0;
+    printf("è°ƒæ•´åŸå› ï¼š"); fgets(reason, 50, stdin); reason[strcspn(reason, "\n")] = 0;
     app->products[idx].stock += delta;
 
     if (app->stock_record_count < MAX_RECORDS) {
@@ -770,30 +763,30 @@ void stock_maintain(AppState *app) {
         strcpy(sr.product_id, id);
         sr.quantity = delta;
         strcpy(sr.reason, reason);
-        strcpy(sr.operator_name, "ÉÌ¼Ò");
+        strcpy(sr.operator_name, "å•†å®¶");
         app->stock_records[app->stock_record_count++] = sr;
     }
-    printf("µ÷ÕûÍê³É£¬µ±Ç°¿â´æ£º%d\n", app->products[idx].stock);
+    printf("è°ƒæ•´å®Œæˆï¼Œå½“å‰åº“å­˜ï¼š%d\n", app->products[idx].stock);
 }
 
 void stock_check(AppState *app) {
-    if (!confirm_action("¼´½«½øĞĞ¿â´æÅÌµã£¬ÊÇ·ñ¼ÌĞø£¿")) {
-        printf("ÒÑÈ¡Ïû¡£\n");
+    if (!confirm_action("å³å°†è¿›è¡Œåº“å­˜ç›˜ç‚¹ï¼Œæ˜¯å¦ç»§ç»­ï¼Ÿ")) {
+        printf("å·²å–æ¶ˆã€‚\n");
         return;
     }
     char cat[30];
-    printf("ÇëÊäÈëÒªÅÌµãµÄÆ·Àà£¨ÊäÈë\"È«²¿\"ÅÌµãËùÓĞ£©£º");
+    printf("è¯·è¾“å…¥è¦ç›˜ç‚¹çš„å“ç±»ï¼ˆè¾“å…¥\"å…¨éƒ¨\"ç›˜ç‚¹æ‰€æœ‰ï¼‰ï¼š");
     fgets(cat, 30, stdin);
     cat[strcspn(cat, "\n")] = 0;
-    int all = (strcmp(cat, "È«²¿") == 0);
+    int all = (strcmp(cat, "å…¨éƒ¨") == 0);
 
-    printf("\n===== ¿â´æÅÌµã =====\n");
+    printf("\n===== åº“å­˜ç›˜ç‚¹ =====\n");
     for (int i = 0; i < app->product_count; i++) {
         if (app->products[i].status == 2) continue;
         if (all || strcmp(app->products[i].category, cat) == 0) {
-            printf("%s (%s) ÏµÍ³´æÁ¿£º%d\n", app->products[i].name, app->products[i].id,
+            printf("%s (%s) ç³»ç»Ÿå­˜é‡ï¼š%d\n", app->products[i].name, app->products[i].id,
                    app->products[i].stock);
-            printf("ÊµÅÌÊıÁ¿£º");
+            printf("å®ç›˜æ•°é‡ï¼š");
             int actual;
             scanf("%d", &actual);
             clear_input_buffer();
@@ -805,58 +798,58 @@ void stock_check(AppState *app) {
                     get_current_time_str(sr.date, sizeof(sr.date));
                     strcpy(sr.product_id, app->products[i].id);
                     sr.quantity = diff;
-                    strcpy(sr.reason, "ÅÌµãµ÷Õû");
-                    strcpy(sr.operator_name, "ÉÌ¼Ò");
+                    strcpy(sr.reason, "ç›˜ç‚¹è°ƒæ•´");
+                    strcpy(sr.operator_name, "å•†å®¶");
                     app->stock_records[app->stock_record_count++] = sr;
                 }
-                printf("ÒÑ×Ô¶¯µ÷Õû²îÒì(%+d)¡£\n", diff);
+                printf("å·²è‡ªåŠ¨è°ƒæ•´å·®å¼‚(%+d)ã€‚\n", diff);
             }
         }
     }
-    printf("ÅÌµã½áÊø¡£\n");
+    printf("ç›˜ç‚¹ç»“æŸã€‚\n");
 }
 
 void product_off_shelf(AppState *app) {
-    if (!confirm_action("¼´½«½øĞĞÉÌÆ·ÏÂ¼Ü/É¾³ı£¬ÊÇ·ñ¼ÌĞø£¿")) {
-        printf("ÒÑÈ¡Ïû¡£\n");
+    if (!confirm_action("å³å°†è¿›è¡Œå•†å“ä¸‹æ¶/åˆ é™¤ï¼Œæ˜¯å¦ç»§ç»­ï¼Ÿ")) {
+        printf("å·²å–æ¶ˆã€‚\n");
         return;
     }
     char id[20];
-    printf("ÒªÏÂ¼Ü/É¾³ıµÄÉÌÆ·±àºÅ£º");
+    printf("è¦ä¸‹æ¶/åˆ é™¤çš„å•†å“ç¼–å·ï¼š");
     fgets(id, 20, stdin);
     id[strcspn(id, "\n")] = 0;
     for (int i = 0; i < app->product_count; i++) {
         if (strcmp(app->products[i].id, id) == 0) {
             int op;
-            printf("1.ÏÂ¼Ü 2.É¾³ı£¨Âß¼­É¾³ı£©: ");
+            printf("1.ä¸‹æ¶ 2.åˆ é™¤ï¼ˆé€»è¾‘åˆ é™¤ï¼‰: ");
             scanf("%d", &op); clear_input_buffer();
             if (op == 1) app->products[i].status = 1;
             else if (op == 2) app->products[i].status = 2;
-            printf("²Ù×÷³É¹¦¡£\n");
+            printf("æ“ä½œæˆåŠŸã€‚\n");
             return;
         }
     }
-    printf("Î´ÕÒµ½ÉÌÆ·¡£\n");
+    printf("æœªæ‰¾åˆ°å•†å“ã€‚\n");
 }
 
 void stock_alert_and_replenish(AppState *app) {
-    if (!confirm_action("²é¿´¿â´æÔ¤¾¯²¢²¹»õ£¬ÊÇ·ñ¼ÌĞø£¿")) {
-        printf("ÒÑÈ¡Ïû¡£\n");
+    if (!confirm_action("æŸ¥çœ‹åº“å­˜é¢„è­¦å¹¶è¡¥è´§ï¼Œæ˜¯å¦ç»§ç»­ï¼Ÿ")) {
+        printf("å·²å–æ¶ˆã€‚\n");
         return;
     }
-    printf("\n--- ¿â´æÔ¤¾¯ÉÌÆ· ---\n");
+    printf("\n--- åº“å­˜é¢„è­¦å•†å“ ---\n");
     int found = 0;
     for (int i = 0; i < app->product_count; i++) {
         if (app->products[i].status == 0 && app->products[i].stock < app->products[i].alert_threshold) {
-            printf("%s (%s) ¿â´æ²»×ã£¬µ±Ç°£º%d£¬ãĞÖµ£º%d\n",
+            printf("%s (%s) åº“å­˜ä¸è¶³ï¼Œå½“å‰ï¼š%dï¼Œé˜ˆå€¼ï¼š%d\n",
                    app->products[i].name, app->products[i].id, app->products[i].stock,
                    app->products[i].alert_threshold);
             found = 1;
         }
     }
-    if (!found) printf("ËùÓĞÉÌÆ·¿â´æÕı³£¡£\n");
+    if (!found) printf("æ‰€æœ‰å•†å“åº“å­˜æ­£å¸¸ã€‚\n");
     else {
-        printf("ÊÇ·ñ½øĞĞ²¹»õ£¿(y/n): ");
+        printf("æ˜¯å¦è¿›è¡Œè¡¥è´§ï¼Ÿ(y/n): ");
         char c; scanf(" %c", &c); clear_input_buffer();
         if (c == 'y' || c == 'Y') stock_in(app);
     }
@@ -872,8 +865,8 @@ void sale_out(AppState *app, const char *product_id, int quantity, const char *c
                     get_current_time_str(sr.date, sizeof(sr.date));
                     strcpy(sr.product_id, product_id);
                     sr.quantity = -quantity;
-                    strcpy(sr.reason, "ÏúÊÛ³ö¿â");
-                    strcpy(sr.operator_name, "ÏµÍ³");
+                    strcpy(sr.reason, "é”€å”®å‡ºåº“");
+                    strcpy(sr.operator_name, "ç³»ç»Ÿ");
                     app->stock_records[app->stock_record_count++] = sr;
                 }
             }
@@ -882,51 +875,51 @@ void sale_out(AppState *app, const char *product_id, int quantity, const char *c
     }
 }
 
-/* ========== ²ÆÎñ¹ÜÀíÄ£¿é£¨ÍõÈï£© ========== */
+/* ========== è´¢åŠ¡ç®¡ç†æ¨¡å—ï¼ˆç‹è•Šï¼‰ ========== */
 
 void finance_menu(AppState *app) {
     int op;
     while (1) {
-        printf("\n--- ²ÆÎñ¹ÜÀí ---\n");
-        printf("1. ÊÕÖ§²éÑ¯\n");
-        printf("2. »ı·Ö¶Ò»»¼ÇÂ¼²éÑ¯\n");
-        printf("3. ³É±¾ºËËã\n");
-        printf("4. ·µ»Ø\n");
-        printf("Ñ¡Ôñ£º");
+        printf("\n--- è´¢åŠ¡ç®¡ç† ---\n");
+        printf("1. æ”¶æ”¯æŸ¥è¯¢\n");
+        printf("2. ç§¯åˆ†å…‘æ¢è®°å½•æŸ¥è¯¢\n");
+        printf("3. æˆæœ¬æ ¸ç®—\n");
+        printf("4. è¿”å›\n");
+        printf("é€‰æ‹©ï¼š");
         scanf("%d", &op); clear_input_buffer();
         switch (op) {
             case 1: finance_query(app); break;
             case 2: points_exchange_record(app); break;
             case 3: cost_accounting(app); break;
             case 4: return;
-            default: printf("ÎŞĞ§Ñ¡Ïî¡£\n");
+            default: printf("æ— æ•ˆé€‰é¡¹ã€‚\n");
         }
     }
 }
 
 void finance_query(AppState *app) {
-    if (!confirm_action("½øĞĞÊÕÖ§²éÑ¯£¬ÊÇ·ñ¼ÌĞø£¿")) {
-        printf("ÒÑÈ¡Ïû¡£\n");
+    if (!confirm_action("è¿›è¡Œæ”¶æ”¯æŸ¥è¯¢ï¼Œæ˜¯å¦ç»§ç»­ï¼Ÿ")) {
+        printf("å·²å–æ¶ˆã€‚\n");
         return;
     }
-    printf("²éÑ¯Ìõ¼ş£º1.È«²¿ 2.°´ÉÌÆ·±àºÅ 3.°´¿Í»§ÊÖ»úºÅ£º");
+    printf("æŸ¥è¯¢æ¡ä»¶ï¼š1.å…¨éƒ¨ 2.æŒ‰å•†å“ç¼–å· 3.æŒ‰å®¢æˆ·æ‰‹æœºå·ï¼š");
     int t; scanf("%d", &t); clear_input_buffer();
     char filter[20] = "";
     if (t == 2) {
-        printf("ÊäÈëÉÌÆ·±àºÅ£º"); fgets(filter, 20, stdin); filter[strcspn(filter, "\n")] = 0;
+        printf("è¾“å…¥å•†å“ç¼–å·ï¼š"); fgets(filter, 20, stdin); filter[strcspn(filter, "\n")] = 0;
     } else if (t == 3) {
-        printf("ÊäÈë¿Í»§ÊÖ»úºÅ£º"); fgets(filter, 20, stdin); filter[strcspn(filter, "\n")] = 0;
+        printf("è¾“å…¥å®¢æˆ·æ‰‹æœºå·ï¼š"); fgets(filter, 20, stdin); filter[strcspn(filter, "\n")] = 0;
     }
 
     float total_income = 0, total_profit = 0;
-    printf("\n========= ÊÕÖ§Ã÷Ï¸ =========\n");
+    printf("\n========= æ”¶æ”¯æ˜ç»† =========\n");
     for (int i = 0; i < app->finance_count; i++) {
         int match = 0;
         if (t == 1) match = 1;
         else if (t == 2 && strcmp(app->finances[i].product_id, filter) == 0) match = 1;
         else if (t == 3 && strcmp(app->finances[i].customer_phone, filter) == 0) match = 1;
         if (match) {
-            printf("%s | %s | %s | ½ğ¶î:%.2f | ÀûÈó:%.2f\n",
+            printf("%s | %s | %s | é‡‘é¢:%.2f | åˆ©æ¶¦:%.2f\n",
                    app->finances[i].date, app->finances[i].product_id,
                    app->finances[i].type, app->finances[i].amount, app->finances[i].profit);
             if (strcmp(app->finances[i].type, "income") == 0) {
@@ -935,34 +928,34 @@ void finance_query(AppState *app) {
             }
         }
     }
-    printf("×ÜÊÕÈë£º%.2f£¬×ÜÀûÈó£º%.2f\n", total_income, total_profit);
+    printf("æ€»æ”¶å…¥ï¼š%.2fï¼Œæ€»åˆ©æ¶¦ï¼š%.2f\n", total_income, total_profit);
 }
 
 void points_exchange_record(AppState *app) {
-    if (!confirm_action("²é¿´»ı·Ö¶Ò»»¼ÇÂ¼£¬ÊÇ·ñ¼ÌĞø£¿")) {
-        printf("ÒÑÈ¡Ïû¡£\n");
+    if (!confirm_action("æŸ¥çœ‹ç§¯åˆ†å…‘æ¢è®°å½•ï¼Œæ˜¯å¦ç»§ç»­ï¼Ÿ")) {
+        printf("å·²å–æ¶ˆã€‚\n");
         return;
     }
-    printf("\n--- »ı·Ö¶Ò»»¼ÇÂ¼ ---\n");
+    printf("\n--- ç§¯åˆ†å…‘æ¢è®°å½• ---\n");
     int found = 0;
     for (int i = 0; i < app->finance_count; i++) {
         if (strcmp(app->finances[i].type, "expense") == 0 &&
-            strstr(app->finances[i].customer_phone, "»ı·Ö¶Ò»»") != NULL) {
-            printf("%s | %s | ÏûºÄ»ı·Ö¼ÛÖµ:%.2f\n",
+            strstr(app->finances[i].customer_phone, "ç§¯åˆ†å…‘æ¢") != NULL) {
+            printf("%s | %s | æ¶ˆè€—ç§¯åˆ†ä»·å€¼:%.2f\n",
                    app->finances[i].date, app->finances[i].customer_phone,
                    app->finances[i].amount);
             found = 1;
         }
     }
-    if (!found) printf("ÔİÎŞ»ı·Ö¶Ò»»¼ÇÂ¼¡£\n");
+    if (!found) printf("æš‚æ— ç§¯åˆ†å…‘æ¢è®°å½•ã€‚\n");
 }
 
 void cost_accounting(AppState *app) {
-    if (!confirm_action("½øĞĞ³É±¾ºËËã£¬ÊÇ·ñ¼ÌĞø£¿")) {
-        printf("ÒÑÈ¡Ïû¡£\n");
+    if (!confirm_action("è¿›è¡Œæˆæœ¬æ ¸ç®—ï¼Œæ˜¯å¦ç»§ç»­ï¼Ÿ")) {
+        printf("å·²å–æ¶ˆã€‚\n");
         return;
     }
-    printf("\n--- ³É±¾ºËËã£¨°´ÉÌÆ·£© ---\n");
+    printf("\n--- æˆæœ¬æ ¸ç®—ï¼ˆæŒ‰å•†å“ï¼‰ ---\n");
     for (int i = 0; i < app->product_count; i++) {
         if (app->products[i].status == 2) continue;
         float total_profit = 0, total_income = 0;
@@ -974,168 +967,168 @@ void cost_accounting(AppState *app) {
             }
         }
         if (total_income > 0) {
-            printf("%s: ×ÜÏúÊÛ¶î %.2f£¬Ã«Àû %.2f\n",
+            printf("%s: æ€»é”€å”®é¢ %.2fï¼Œæ¯›åˆ© %.2f\n",
                    app->products[i].name, total_income, total_profit);
         }
     }
 }
 
-/* ========== ¿Í»§¹ÜÀíÄ£¿é£¨ÍõÈï£© ========== */
+/* ========== å®¢æˆ·ç®¡ç†æ¨¡å—ï¼ˆç‹è•Šï¼‰ ========== */
 
 void customer_management_menu(AppState *app) {
     int op;
     while (1) {
-        printf("\n--- ¿Í»§¹ÜÀí ---\n");
-        printf("1. ÆÕÍ¨¿Í»§¹ÜÀí\n");
-        printf("2. »áÔ±¹ÜÀí\n");
-        printf("3. ·µ»Ø\n");
-        printf("Ñ¡Ôñ£º");
+        printf("\n--- å®¢æˆ·ç®¡ç† ---\n");
+        printf("1. æ™®é€šå®¢æˆ·ç®¡ç†\n");
+        printf("2. ä¼šå‘˜ç®¡ç†\n");
+        printf("3. è¿”å›\n");
+        printf("é€‰æ‹©ï¼š");
         scanf("%d", &op); clear_input_buffer();
         switch (op) {
             case 1: common_customer_menu(app); break;
             case 2: member_menu(app); break;
             case 3: return;
-            default: printf("ÎŞĞ§Ñ¡Ïî¡£\n");
+            default: printf("æ— æ•ˆé€‰é¡¹ã€‚\n");
         }
     }
 }
 
-// ÆÕ¿Í¹ÜÀí
+// æ™®å®¢ç®¡ç†
 void common_customer_menu(AppState *app) {
     int op;
     char phone[20], new_phone[20];
     while (1) {
-        printf("\n--- ÆÕÍ¨¿Í»§¹ÜÀí ---\n");
-        printf("1. ×¢²á\n");
-        printf("2. ĞÅÏ¢ĞŞ¸Ä\n");
-        printf("3. ×¢Ïú\n");
-        printf("4. Ïû·Ñ¼ÇÂ¼²éÑ¯\n");
-        printf("5. Éı¼¶Îª»áÔ±\n");   // ĞÂÔö
-        printf("6. ·µ»Ø\n");
-        printf("Ñ¡Ôñ£º");
+        printf("\n--- æ™®é€šå®¢æˆ·ç®¡ç† ---\n");
+        printf("1. æ³¨å†Œ\n");
+        printf("2. ä¿¡æ¯ä¿®æ”¹\n");
+        printf("3. æ³¨é”€\n");
+        printf("4. æ¶ˆè´¹è®°å½•æŸ¥è¯¢\n");
+        printf("5. å‡çº§ä¸ºä¼šå‘˜\n");   // æ–°å¢
+        printf("6. è¿”å›\n");
+        printf("é€‰æ‹©ï¼š");
         scanf("%d", &op); clear_input_buffer();
         switch (op) {
             case 1: register_customer(app, 0); break;
             case 2:
-                printf("Ô­ÊÖ»úºÅ£º"); fgets(phone, 20, stdin); phone[strcspn(phone, "\n")] = 0;
+                printf("åŸæ‰‹æœºå·ï¼š"); fgets(phone, 20, stdin); phone[strcspn(phone, "\n")] = 0;
                 for (int i = 0; i < app->customer_count; i++) {
                     if (strcmp(app->customers[i].phone, phone) == 0 && app->customers[i].type == 0) {
-                        printf("ĞÂÊÖ»úºÅ£º"); fgets(new_phone, 20, stdin); new_phone[strcspn(new_phone, "\n")] = 0;
+                        printf("æ–°æ‰‹æœºå·ï¼š"); fgets(new_phone, 20, stdin); new_phone[strcspn(new_phone, "\n")] = 0;
                         strcpy(app->customers[i].phone, new_phone);
-                        printf("ĞŞ¸Ä³É¹¦¡£\n"); break;
+                        printf("ä¿®æ”¹æˆåŠŸã€‚\n"); break;
                     }
                 }
                 break;
             case 3:
-                printf("ÊÖ»úºÅ£º"); fgets(phone, 20, stdin); phone[strcspn(phone, "\n")] = 0;
+                printf("æ‰‹æœºå·ï¼š"); fgets(phone, 20, stdin); phone[strcspn(phone, "\n")] = 0;
                 for (int i = 0; i < app->customer_count; i++) {
                     if (strcmp(app->customers[i].phone, phone) == 0 && app->customers[i].type == 0) {
                         for (int j = i; j < app->customer_count-1; j++)
                             app->customers[j] = app->customers[j+1];
                         app->customer_count--;
-                        printf("ÒÑ×¢Ïú¡£\n"); break;
+                        printf("å·²æ³¨é”€ã€‚\n"); break;
                     }
                 }
                 break;
             case 4:
-                printf("ÊÖ»úºÅ£º"); fgets(phone, 20, stdin); phone[strcspn(phone, "\n")] = 0;
-                printf("Ïû·Ñ¼ÇÂ¼£º\n");
+                printf("æ‰‹æœºå·ï¼š"); fgets(phone, 20, stdin); phone[strcspn(phone, "\n")] = 0;
+                printf("æ¶ˆè´¹è®°å½•ï¼š\n");
                 for (int i = 0; i < app->finance_count; i++) {
                     if (strcmp(app->finances[i].customer_phone, phone) == 0)
-                        printf("%s ÉÌÆ·%s ½ğ¶î%.2f\n", app->finances[i].date,
+                        printf("%s å•†å“%s é‡‘é¢%.2f\n", app->finances[i].date,
                                app->finances[i].product_id, app->finances[i].amount);
                 }
                 break;
             case 5:
-                upgrade_to_member(app);   // Éı¼¶
+                upgrade_to_member(app);   // å‡çº§
                 break;
             case 6:
                 return;
             default:
-                printf("ÎŞĞ§Ñ¡Ïî¡£\n");
+                printf("æ— æ•ˆé€‰é¡¹ã€‚\n");
         }
         save_data(app);
     }
 }
 
-// ÆÕÍ¨¿Í»§Éı¼¶Îª»áÔ±£¨»ı·Ö¼Ì³Ğ£©
+// æ™®é€šå®¢æˆ·å‡çº§ä¸ºä¼šå‘˜ï¼ˆç§¯åˆ†ç»§æ‰¿ï¼‰
 void upgrade_to_member(AppState *app) {
     char phone[20];
-    printf("ÇëÊäÈëÒªÉı¼¶µÄÆÕÍ¨¿Í»§ÊÖ»úºÅ£º");
+    printf("è¯·è¾“å…¥è¦å‡çº§çš„æ™®é€šå®¢æˆ·æ‰‹æœºå·ï¼š");
     fgets(phone, 20, stdin);
     phone[strcspn(phone, "\n")] = 0;
 
     for (int i = 0; i < app->customer_count; i++) {
         if (strcmp(app->customers[i].phone, phone) == 0) {
             if (app->customers[i].type == 1) {
-                printf("¸Ã¿Í»§ÒÑ¾­ÊÇ»áÔ±¡£\n");
+                printf("è¯¥å®¢æˆ·å·²ç»æ˜¯ä¼šå‘˜ã€‚\n");
                 return;
             }
-            // Éı¼¶Îª»áÔ±£¬»ı·Ö¼Ì³Ğ£¨Ô­ÆÕÍ¨¿Í»§»ı·ÖÍ¨³£Îª0£©
+            // å‡çº§ä¸ºä¼šå‘˜ï¼Œç§¯åˆ†ç»§æ‰¿ï¼ˆåŸæ™®é€šå®¢æˆ·ç§¯åˆ†é€šå¸¸ä¸º0ï¼‰
             app->customers[i].type = 1;
-            // Èç¹ûÔ­»ı·Ö²»Îª0Ôò±£Áô£¬·ñÔòÎª0
-            printf("Éı¼¶³É¹¦£¡µ±Ç°»ı·Ö£º%d\n", app->customers[i].points);
+            // å¦‚æœåŸç§¯åˆ†ä¸ä¸º0åˆ™ä¿ç•™ï¼Œå¦åˆ™ä¸º0
+            printf("å‡çº§æˆåŠŸï¼å½“å‰ç§¯åˆ†ï¼š%d\n", app->customers[i].points);
             return;
         }
     }
-    printf("Î´ÕÒµ½¸ÃÊÖ»úºÅ¡£\n");
+    printf("æœªæ‰¾åˆ°è¯¥æ‰‹æœºå·ã€‚\n");
 }
 
-// »áÔ±¹ÜÀí
+// ä¼šå‘˜ç®¡ç†
 void member_menu(AppState *app) {
     int op;
     char phone[20];
     while (1) {
-        printf("\n--- »áÔ±¹ÜÀí ---\n");
-        printf("1. ×¢²á\n");
-        printf("2. ĞÅÏ¢ĞŞ¸Ä\n");
-        printf("3. ×¢Ïú\n");
-        printf("4. »ı·Ö¶Ò»»\n");
-        printf("5. Ïû·Ñ¼ÇÂ¼²éÑ¯\n");
-        printf("6. ·µ»Ø\n");
-        printf("Ñ¡Ôñ£º");
+        printf("\n--- ä¼šå‘˜ç®¡ç† ---\n");
+        printf("1. æ³¨å†Œ\n");
+        printf("2. ä¿¡æ¯ä¿®æ”¹\n");
+        printf("3. æ³¨é”€\n");
+        printf("4. ç§¯åˆ†å…‘æ¢\n");
+        printf("5. æ¶ˆè´¹è®°å½•æŸ¥è¯¢\n");
+        printf("6. è¿”å›\n");
+        printf("é€‰æ‹©ï¼š");
         scanf("%d", &op); clear_input_buffer();
         switch (op) {
             case 1: register_customer(app, 1); break;
             case 2: {
-                printf("»áÔ±ÊÖ»úºÅ£º"); fgets(phone, 20, stdin); phone[strcspn(phone, "\n")] = 0;
+                printf("ä¼šå‘˜æ‰‹æœºå·ï¼š"); fgets(phone, 20, stdin); phone[strcspn(phone, "\n")] = 0;
                 for (int i = 0; i < app->customer_count; i++) {
                     if (strcmp(app->customers[i].phone, phone) == 0 && app->customers[i].type == 1) {
                         char new_phone[20];
-                        printf("ĞÂÊÖ»úºÅ£º"); fgets(new_phone, 20, stdin); new_phone[strcspn(new_phone, "\n")] = 0;
+                        printf("æ–°æ‰‹æœºå·ï¼š"); fgets(new_phone, 20, stdin); new_phone[strcspn(new_phone, "\n")] = 0;
                         strcpy(app->customers[i].phone, new_phone);
-                        printf("ĞŞ¸Ä³É¹¦¡£\n"); break;
+                        printf("ä¿®æ”¹æˆåŠŸã€‚\n"); break;
                     }
                 }
                 break;
             }
             case 3:
-                printf("ÊÖ»úºÅ£º"); fgets(phone, 20, stdin); phone[strcspn(phone, "\n")] = 0;
+                printf("æ‰‹æœºå·ï¼š"); fgets(phone, 20, stdin); phone[strcspn(phone, "\n")] = 0;
                 for (int i = 0; i < app->customer_count; i++) {
                     if (strcmp(app->customers[i].phone, phone) == 0 && app->customers[i].type == 1) {
                         for (int j = i; j < app->customer_count-1; j++)
                             app->customers[j] = app->customers[j+1];
                         app->customer_count--;
-                        printf("ÒÑ×¢Ïú¡£\n"); break;
+                        printf("å·²æ³¨é”€ã€‚\n"); break;
                     }
                 }
                 break;
             case 4: {
-                printf("»áÔ±ÊÖ»úºÅ£º"); fgets(phone, 20, stdin); phone[strcspn(phone, "\n")] = 0;
+                printf("ä¼šå‘˜æ‰‹æœºå·ï¼š"); fgets(phone, 20, stdin); phone[strcspn(phone, "\n")] = 0;
                 int mem_idx = -1;
                 for (int i = 0; i < app->customer_count; i++) {
                     if (strcmp(app->customers[i].phone, phone) == 0 && app->customers[i].type == 1) {
                         mem_idx = i; break;
                     }
                 }
-                if (mem_idx == -1) { printf("»áÔ±²»´æÔÚ¡£\n"); break; }
-                printf("µ±Ç°»ı·Ö£º%d£¬¿É¶Ò»»ÉÌÆ·ÈçÏÂ£¨Ã¿»ı·ÖµÖ¿Û0.1Ôª£©£º\n", app->customers[mem_idx].points);
+                if (mem_idx == -1) { printf("ä¼šå‘˜ä¸å­˜åœ¨ã€‚\n"); break; }
+                printf("å½“å‰ç§¯åˆ†ï¼š%dï¼Œå¯å…‘æ¢å•†å“å¦‚ä¸‹ï¼ˆæ¯ç§¯åˆ†æŠµæ‰£0.1å…ƒï¼‰ï¼š\n", app->customers[mem_idx].points);
                 for (int i = 0; i < app->product_count; i++) {
                     if (app->products[i].status == 0) {
-                        printf("%s ÊÛ¼Û%.2f\n", app->products[i].name, app->products[i].sell_price);
+                        printf("%s å”®ä»·%.2f\n", app->products[i].name, app->products[i].sell_price);
                     }
                 }
-                printf("ÊäÈë¶Ò»»ÉÌÆ·±àºÅ£º");
+                printf("è¾“å…¥å…‘æ¢å•†å“ç¼–å·ï¼š");
                 char prod_id[20]; fgets(prod_id, 20, stdin); prod_id[strcspn(prod_id, "\n")] = 0;
                 int prod_idx = -1;
                 for (int i = 0; i < app->product_count; i++) {
@@ -1143,10 +1136,10 @@ void member_menu(AppState *app) {
                         prod_idx = i; break;
                     }
                 }
-                if (prod_idx == -1) { printf("ÉÌÆ·²»´æÔÚ¡£\n"); break; }
+                if (prod_idx == -1) { printf("å•†å“ä¸å­˜åœ¨ã€‚\n"); break; }
                 int points_needed = (int)(app->products[prod_idx].sell_price * 10);
                 if (app->customers[mem_idx].points < points_needed) {
-                    printf("»ı·Ö²»×ã¡£\n");
+                    printf("ç§¯åˆ†ä¸è¶³ã€‚\n");
                 } else {
                     app->customers[mem_idx].points -= points_needed;
                     if (app->finance_count < MAX_RECORDS) {
@@ -1156,33 +1149,33 @@ void member_menu(AppState *app) {
                         strcpy(fr.type, "expense");
                         fr.amount = app->products[prod_idx].sell_price;
                         fr.profit = 0;
-                        snprintf(fr.customer_phone, sizeof(fr.customer_phone), "%s »ı·Ö¶Ò»»", phone);
+                        snprintf(fr.customer_phone, sizeof(fr.customer_phone), "%s ç§¯åˆ†å…‘æ¢", phone);
                         app->finances[app->finance_count++] = fr;
                     }
                     if (app->products[prod_idx].stock > 0) {
                         app->products[prod_idx].stock--;
                     }
-                    printf("¶Ò»»³É¹¦£¡\n");
+                    printf("å…‘æ¢æˆåŠŸï¼\n");
                 }
                 break;
             }
             case 5:
-                printf("ÊÖ»úºÅ£º"); fgets(phone, 20, stdin); phone[strcspn(phone, "\n")] = 0;
-                printf("Ïû·Ñ¼ÇÂ¼£º\n");
+                printf("æ‰‹æœºå·ï¼š"); fgets(phone, 20, stdin); phone[strcspn(phone, "\n")] = 0;
+                printf("æ¶ˆè´¹è®°å½•ï¼š\n");
                 for (int i = 0; i < app->finance_count; i++) {
                     if (strcmp(app->finances[i].customer_phone, phone) == 0)
-                        printf("%s ÉÌÆ·%s ½ğ¶î%.2f\n", app->finances[i].date,
+                        printf("%s å•†å“%s é‡‘é¢%.2f\n", app->finances[i].date,
                                app->finances[i].product_id, app->finances[i].amount);
                 }
                 break;
             case 6: return;
-            default: printf("ÎŞĞ§Ñ¡Ïî¡£\n");
+            default: printf("æ— æ•ˆé€‰é¡¹ã€‚\n");
         }
         save_data(app);
     }
 }
 
-// Ìí¼ÓÏû·Ñ¼ÇÂ¼
+// æ·»åŠ æ¶ˆè´¹è®°å½•
 void record_consumption(AppState *app, const char *phone, const char *product_id, float amount, float profit) {
     if (app->finance_count >= MAX_RECORDS) return;
     FinanceRecord fr;
@@ -1195,16 +1188,16 @@ void record_consumption(AppState *app, const char *phone, const char *product_id
     app->finances[app->finance_count++] = fr;
 }
 
-/* ========== ½áÕË¹¦ÄÜ£¨ÍõÈï£© ========== */
+/* ========== ç»“è´¦åŠŸèƒ½ï¼ˆç‹è•Šï¼‰ ========== */
 
 void do_checkout(AppState *app, const int *cart_idx, const int *cart_qty, int cart_cnt) {
     if (app->logged_in == 0) {
-        printf("ÇëÏÈµÇÂ¼¡£\n");
+        printf("è¯·å…ˆç™»å½•ã€‚\n");
         return;
     }
-    // È·ÈÏÊÇ·ñ½áÕË
-    if (!confirm_action("È·ÈÏÒª½áÕËÂğ£¿")) {
-        printf("ÒÑÈ¡Ïû½áÕË¡£\n");
+    // ç¡®è®¤æ˜¯å¦ç»“è´¦
+    if (!confirm_action("ç¡®è®¤è¦ç»“è´¦å—ï¼Ÿ")) {
+        printf("å·²å–æ¶ˆç»“è´¦ã€‚\n");
         return;
     }
 
@@ -1218,11 +1211,11 @@ void do_checkout(AppState *app, const int *cart_idx, const int *cart_qty, int ca
     int use_points = 0;
     if (app->logged_in == 2) {
         discount = 0.9;
-        printf("ÄúÊÇ»áÔ±£¬ÏíÊÜ9ÕÛÓÅ»İ¡£ÊÇ·ñÊ¹ÓÃ»ı·ÖµÖ¿Û£¿(1»ı·ÖµÖ0.1Ôª£¬µ±Ç°»ı·Ö%d£¬y/n): ",
+        printf("æ‚¨æ˜¯ä¼šå‘˜ï¼Œäº«å—9æŠ˜ä¼˜æƒ ã€‚æ˜¯å¦ä½¿ç”¨ç§¯åˆ†æŠµæ‰£ï¼Ÿ(1ç§¯åˆ†æŠµ0.1å…ƒï¼Œå½“å‰ç§¯åˆ†%dï¼Œy/n): ",
                app->current_user.points);
         char yn; scanf(" %c", &yn); clear_input_buffer();
         if (yn == 'y' || yn == 'Y') {
-            printf("ÒªÊ¹ÓÃµÄ»ı·ÖÊı£º");
+            printf("è¦ä½¿ç”¨çš„ç§¯åˆ†æ•°ï¼š");
             scanf("%d", &use_points);
             clear_input_buffer();
             if (use_points > app->current_user.points) use_points = app->current_user.points;
@@ -1230,13 +1223,13 @@ void do_checkout(AppState *app, const int *cart_idx, const int *cart_qty, int ca
             if (points_deduct > total * discount) points_deduct = total * discount;
             total = total * discount - points_deduct;
             app->current_user.points -= use_points;
-            printf("µÖ¿ÛºóĞèÖ§¸¶£º%.2f\n", total);
+            printf("æŠµæ‰£åéœ€æ”¯ä»˜ï¼š%.2f\n", total);
         } else {
             total *= discount;
         }
     }
 
-    printf("Êµ¼ÊÖ§¸¶½ğ¶î£º%.2f\n", total);
+    printf("å®é™…æ”¯ä»˜é‡‘é¢ï¼š%.2f\n", total);
 
     for (int i = 0; i < cart_cnt; i++) {
         int idx = cart_idx[i];
@@ -1246,7 +1239,7 @@ void do_checkout(AppState *app, const int *cart_idx, const int *cart_qty, int ca
             record_consumption(app, app->current_user.phone, app->products[idx].id,
                                app->products[idx].sell_price * cart_qty[i], profit);
         } else {
-            printf("ÉÌÆ·%s¿â´æ²»×ã£¬²¿·ÖÎ´½áËã¡£\n", app->products[idx].name);
+            printf("å•†å“%såº“å­˜ä¸è¶³ï¼Œéƒ¨åˆ†æœªç»“ç®—ã€‚\n", app->products[idx].name);
         }
     }
 
@@ -1259,9 +1252,9 @@ void do_checkout(AppState *app, const int *cart_idx, const int *cart_qty, int ca
                 break;
             }
         }
-        printf("±¾´ÎÏû·Ñ»ñµÃ»ı·Ö£º%d£¬µ±Ç°×Ü»ı·Ö£º%d\n", add_points, app->current_user.points);
+        printf("æœ¬æ¬¡æ¶ˆè´¹è·å¾—ç§¯åˆ†ï¼š%dï¼Œå½“å‰æ€»ç§¯åˆ†ï¼š%d\n", add_points, app->current_user.points);
     }
-    printf("½áÕËÍê³É£¬¸ĞĞ»ÄúµÄ¹ºÂò£¡\n");
+    printf("ç»“è´¦å®Œæˆï¼Œæ„Ÿè°¢æ‚¨çš„è´­ä¹°ï¼\n");
     save_data(app);
 }
 
